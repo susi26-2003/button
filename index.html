@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Custom Button Generator</title>
+  <style>
+    :root {
+      --bg: #0ea5e9;         
+      --bg-hover: #0284c7;  
+      --text: #ffffff;
+      --border: transparent;
+      --radius: 12px;
+      --px: 18px;             
+      --py: 10px;            
+      --gap: 8px;
+      --font-size: 16px;
+      --shadow: 0 8px 20px rgba(2, 132, 199, 0.25);
+      --outline: none;
+      --gradient: none;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      margin: 0;
+      color: #0f172a;
+      background: #0b1220; /* deep slate backdrop */
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+    }
+
+    .app {
+      width: min(1100px, 96vw);
+      background: linear-gradient(180deg, rgba(255,255,255,0.95), rgba(255,255,255,0.90));
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: 0 20px 60px rgba(2, 6, 23, 0.35);
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    .header {
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(180deg, #0ea5e9 0%, #38bdf8 100%);
+      color: white;
+    }
+
+    .header h1 { font-size: 20px; margin: 0; letter-spacing: 0.2px; }
+    .header a { color: white; opacity: .9; text-decoration: none; font-size: 14px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 0;
+    }
+
+    .panel {
+      padding: 20px;
+      border-right: 1px solid rgba(15, 23, 42, 0.06);
+      background: rgba(248, 250, 252, 0.8);
+    }
+
+    .controls { display: grid; gap: 14px; }
+    .group { display: grid; gap: 8px; }
+    .group label { font-size: 13px; color: #334155; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+    input[type="text"], select, input[type="number"], input[type="range"], .swatch {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      background: white;
+      outline: none;
+      font-size: 14px;
+    }
+    input[type="color"] {
+      width: 100%;
+      height: 38px;
+      padding: 0;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      border-radius: 10px;
+      background: transparent;
+    }
+
+    .toggles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      background: white;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      border-radius: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .toggle input { width: 16px; height: 16px; }
+
+    .preview {
+      padding: 26px 26px 18px;
+      display: grid;
+      gap: 16px;
+      place-items: center;
+      min-height: 360px;
+      background: radial-gradient(1000px 400px at 50% -10%, rgba(56, 189, 248, 0.2), transparent 40%),
+                  radial-gradient(600px 240px at 30% 110%, rgba(147, 197, 253, 0.25), transparent 40%),
+                  #0b1220;
+      color: white;
+    }
+
+    .canvas { display: grid; place-items: center; width: 100%; height: 260px; }
+    .hint { opacity: .8; font-size: 13px; }
+
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .action-btn {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.06);
+      color: white;
+      cursor: pointer;
+      font-size: 14px;
+      transition: transform .06s ease;
+    }
+    .action-btn:active { transform: scale(0.98); }
+
+    textarea {
+      width: 100%;
+      min-height: 130px;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      border-radius: 12px;
+      padding: 12px;
+      background: #f8fafc;
+      resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 13px;
+    }
+
+    /* Generated button base class: uses CSS variables */
+     .gen-btn {
+      --_bg: var(--bg);
+      --_bg-hover: var(--bg-hover);
+      --_text: var(--text);
+      --_border: var(--border);
+      --_radius: var(--radius);
+      --_px: var(--px);
+      --_py: var(--py);
+      --_gap: var(--gap);
+      --_font: var(--font-size);
+      --_shadow: var(--shadow);
+      --_outline: var(--outline);
+      --_gradient: var(--gradient);
+
+      display: inline-flex;
+      align-items: center;
+      gap: var(--_gap);
+      padding: var(--_py) var(--_px);
+      font-weight: 600;
+      font-size: var(--_font);
+      line-height: 1;
+      color: var(--_text);
+      background: var(--_bg);
+      background-image: var(--_gradient);
+      border: 1px solid var(--_border);
+      border-radius: var(--_radius);
+      box-shadow: var(--_shadow);
+      outline: var(--_outline);
+      cursor: pointer;
+      transition: transform .1s ease, box-shadow .2s ease, filter .2s ease, background-color .2s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .gen-btn:hover {
+      background: var(--_bg-hover);
+      filter: brightness(1.02); 
+     } 
+    .gen-btn:active { transform: translateY(1px); }
+
+    .gen-btn .icon { width: 1.2em; height: 1.2em; display: inline-block; }
+
+    @media (max-width: 920px) {
+      .grid { grid-template-columns: 1fr; }
+      .panel { border-right: none; border-bottom: 1px solid rgba(15, 23, 42, 0.06); }
+      .preview { min-height: 280px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <h1>Custom Button Generator</h1>
+      <a href="#" id="reset">Reset</a>
+    </div>
+
+    <div class="grid">
+      <aside class="panel">
+        <form id="controls" class="controls" onsubmit="return false;">
+          <div class="group">
+            <label>Button Label</label>
+            <input type="text" id="label" value="Click me" />
+          </div>
+
+          <div class="group row-3">
+            <div>
+              <label>Size</label>
+              <select id="size">
+                <option value="xs">XS</option>
+                <option value="sm">Small</option>
+                <option value="md" selected>Medium</option>
+                <option value="lg">Large</option>
+                <option value="xl">XL</option>
+              </select>
+            </div>
+            <div>
+              <label>Radius (px)</label>
+              <input type="range" id="radius" min="0" max="40" value="12" />
+            </div>
+            <div>
+              <label>Gap (px)</label>
+              <input type="range" id="gap" min="0" max="24" value="8" />
+            </div>
+          </div>
+
+          <div class="group row">
+            <div>
+              <label>Background</label>
+              <input type="color" id="bg" value="#0ea5e9" />
+            </div>
+            <div>
+              <label>Hover</label>
+              <input type="color" id="bgHover" value="#0284c7" />
+            </div>
+          </div>
+
+          <div class="group row">
+            <div>
+              <label>Text</label>
+              <input type="color" id="textColor" value="#ffffff" />
+            </div>
+            <div>
+              <label>Border</label>
+              <input type="color" id="borderColor" value="#00000000" />
+            </div>
+          </div>
+
+          <div class="group row">
+            <div>
+              <label>Shadow</label>
+              <select id="shadow">
+                <option value="none">None</option>
+                <option value="0 4px 10px rgba(0,0,0,.12)">Soft</option>
+                <option value="0 8px 22px rgba(0,0,0,.18)">Medium</option>
+                <option value="0 18px 40px rgba(0,0,0,.22)">Strong</option>
+              </select>
+            </div>
+            <div>
+              <label>Outline on Focus</label>
+              <select id="outline">
+                <option value="none">None</option>
+                <option value="2px solid rgba(59,130,246,.7)">Blue ring</option>
+                <option value="2px solid rgba(16,185,129,.7)">Green ring</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="group toggles">
+            <label class="toggle"><input type="checkbox" id="isGradient"> Gradient</label>
+            <label class="toggle"><input type="checkbox" id="isOutline"> Outline Style</label>
+            <label class="toggle"><input type="checkbox" id="isUpper"> Uppercase</label>
+          </div>
+
+          <div class="group row">
+            <div>
+              <label>Icon</label>
+              <select id="icon">
+                <option value="none">None</option>
+                <option value="plus">Plus</option>
+                <option value="cart">Cart</option>
+                <option value="heart">Heart</option>
+                <option value="star">Star</option>
+                <option value="download">Download</option>
+                <option value="check">Check</option>
+                <option value="arrow-right">Arrow Right</option>
+              </select>
+            </div>
+            <div>
+              <label>Icon Position</label>
+              <select id="iconPos">
+                <option value="left">Left</option>
+                <option value="right">Right</option>
+              </select>
+            </div>
+          </div>
+        </form>
+      </aside>
+
+      <main class="preview">
+        <div class="canvas">
+          <button id="preview" class="gen-btn"><span class="label">Click me</span></button>
+        </div>
+        <div class="actions">
+          <button class="action-btn" id="copyHtml">Copy HTML</button>
+          <button class="action-btn" id="copyCss">Copy CSS</button>
+          <button class="action-btn" id="copySnippet">Copy HTML + CSS</button>
+        </div>
+        <p class="hint">Tip: tweak options on the left, then copy the code you need.</p>
+        <div class="group" style="width:100%; max-width:800px;">
+          <label>Generated HTML</label>
+          <textarea id="outHtml" readonly></textarea>
+        </div>
+        <div class="group" style="width:100%; max-width:800px;">
+          <label>Generated CSS</label>
+          <textarea id="outCss" readonly></textarea>
+        </div>
+        <div class="group" style="width:100%; max-width:800px;">
+          <label>Full Snippet (HTML + CSS)</label>
+          <textarea id="outSnippet" readonly></textarea>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const $ = (s) => document.querySelector(s);
+
+    const el = {
+      label: $('#label'), size: $('#size'), radius: $('#radius'), gap: $('#gap'),
+      bg: $('#bg'), bgHover: $('#bgHover'), textColor: $('#textColor'), borderColor: $('#borderColor'),
+      shadow: $('#shadow'), outline: $('#outline'), isGradient: $('#isGradient'), isOutline: $('#isOutline'), isUpper: $('#isUpper'),
+      icon: $('#icon'), iconPos: $('#iconPos'),
+      preview: $('#preview'), outHtml: $('#outHtml'), outCss: $('#outCss'), outSnippet: $('#outSnippet'),
+      reset: $('#reset'), copyHtml: $('#copyHtml'), copyCss: $('#copyCss'), copySnippet: $('#copySnippet'),
+    };
+
+    const sizes = {
+      xs: { font: 12, px: 10, py: 6 },
+      sm: { font: 14, px: 14, py: 8 },
+      md: { font: 16, px: 18, py: 10 },
+      lg: { font: 18, px: 22, py: 12 },
+      xl: { font: 20, px: 26, py: 14 },
+    };
+
+    const svgs = {
+      plus: '<svg class="icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+      cart: '<svg class="icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 4h2l2.4 10.4a2 2 0 0 0 2 1.6h7.2a2 2 0 0 0 2-1.6L21 7H6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="20" r="1" fill="currentColor"/><circle cx="18" cy="20" r="1" fill="currentColor"/></svg>',
+      heart: '<svg class="icon" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M12.001 20.727c-.31 0-.62-.117-.857-.352l-7.27-7.157a5.23 5.23 0 0 1 0-7.468 5.427 5.427 0 0 1 7.635 0l.492.485.492-.485a5.427 5.427 0 0 1 7.635 0 5.23 5.23 0 0 1 0 7.468l-7.27 7.157a1.214 1.214 0 0 1-.857.352z"/></svg>',
+      star: '<svg class="icon" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>',
+      download: '<svg class="icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 3v10m0 0l-4-4m4 4l4-4M4 21h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      check: '<svg class="icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      'arrow-right': '<svg class="icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 12h14m0 0l-5-5m5 5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    };
+
+    function updateVars() {
+      const { font, px, py } = sizes[el.size.value];
+      const isOutline = el.isOutline.checked;
+      const isGrad = el.isGradient.checked;
+
+      document.documentElement.style.setProperty('--font-size', font + 'px');
+      document.documentElement.style.setProperty('--px', px + 'px');
+      document.documentElement.style.setProperty('--py', py + 'px');
+      document.documentElement.style.setProperty('--radius', el.radius.value + 'px');
+      document.documentElement.style.setProperty('--gap', el.gap.value + 'px');
+
+      let bg = el.bg.value;
+      let bgHover = el.bgHover.value;
+      let text = el.textColor.value;
+      let border = el.borderColor.value;
+
+      if (isOutline) {
+        // Outline style: transparent bg, colored border and text
+        document.documentElement.style.setProperty('--bg', 'transparent');
+        document.documentElement.style.setProperty('--bg-hover', bg + '22');
+        document.documentElement.style.setProperty('--text', bg);
+        document.documentElement.style.setProperty('--border', bg);
+        document.documentElement.style.setProperty('--shadow', 'none');
+      } else {
+        document.documentElement.style.setProperty('--bg', bg);
+        document.documentElement.style.setProperty('--bg-hover', bgHover);
+        document.documentElement.style.setProperty('--text', text);
+        document.documentElement.style.setProperty('--border', border);
+        document.documentElement.style.setProperty('--shadow', el.shadow.value);
+      }
+
+      document.documentElement.style.setProperty('--outline', el.outline.value);
+      document.documentElement.style.setProperty('--gradient', isGrad ? `linear-gradient(180deg, ${hexToRgba(bg,1)} 0%, ${hexToRgba(bg,0.85)} 100%)` : 'none');
+
+      // Label & casing
+      $('.label').textContent = el.isUpper.checked ? el.label.value.toUpperCase() : el.label.value;
+
+      // Icon
+      const ic = svgs[el.icon.value] || '';
+      const iconLeft = el.iconPos.value === 'left';
+      const content = `${iconLeft && ic ? ic : ''}<span class="label">${$('.label').textContent}</span>${!iconLeft && ic ? ic : ''}`;
+      el.preview.innerHTML = content;
+
+      // Generate code outputs
+      generateOutputs();
+    }
+
+    function hexToRgba(hex, alpha = 1) {
+      // support #RRGGBB or #RRGGBBAA; fall back if named/other
+      if (!hex || typeof hex !== 'string' || !hex.startsWith('#')) return hex;
+      let h = hex.replace('#','');
+      if (h.length === 3) h = h.split('').map(c => c + c).join('');
+      if (h.length === 6) h += 'ff';
+      const r = parseInt(h.slice(0,2),16);
+      const g = parseInt(h.slice(2,4),16);
+      const b = parseInt(h.slice(4,6),16);
+      const a = (parseInt(h.slice(6,8),16) / 255) * alpha;
+      return `rgba(${r}, ${g}, ${b}, ${a.toFixed(3)})`;
+    }
+
+    function generateOutputs() {
+      const id = 'btn-' + Math.random().toString(36).slice(2, 7);
+      const label = el.isUpper.checked ? el.label.value.toUpperCase() : el.label.value;
+      const isOutline = el.isOutline.checked;
+      const { font, px, py } = sizes[el.size.value];
+      const vars = {
+        bg: isOutline ? 'transparent' : el.bg.value,
+        bgHover: isOutline ? el.bg.value + '22' : el.bgHover.value,
+        text: isOutline ? el.bg.value : el.textColor.value,
+        border: isOutline ? el.bg.value : el.borderColor.value,
+        radius: el.radius.value + 'px',
+        gap: el.gap.value + 'px',
+        px: px + 'px',
+        py: py + 'px',
+        font: font + 'px',
+        shadow: isOutline ? 'none' : el.shadow.value,
+        outline: el.outline.value,
+        gradient: el.isGradient.checked ? `linear-gradient(180deg, ${hexToRgba(el.bg.value,1)} 0%, ${hexToRgba(el.bg.value,0.85)} 100%)` : 'none',
+      };
+
+      const iconMarkup = svgs[el.icon.value] ? svgs[el.icon.value] : '';
+      const iconLeft = el.iconPos.value === 'left';
+
+      const html = `<button class="${id}">${iconLeft && iconMarkup ? iconMarkup : ''}<span>${label}</span>${!iconLeft && iconMarkup ? iconMarkup : ''}</button>`;
+
+      const css = `.${id} {\n  --bg: ${vars.bg};\n  --bg-hover: ${vars.bgHover};\n  --text: ${vars.text};\n  --border: ${vars.border};\n  --radius: ${vars.radius};\n  --px: ${vars.px};\n  --py: ${vars.py};\n  --gap: ${vars.gap};\n  --font-size: ${vars.font};\n  --shadow: ${vars.shadow};\n  --outline: ${vars.outline};\n  --gradient: ${vars.gradient};\n\n  display: inline-flex;\n  align-items: center;\n  gap: var(--gap);\n  padding: var(--py) var(--px);\n  font-weight: 600;\n  font-size: var(--font-size);\n  line-height: 1;\n  color: var(--text);\n  background: var(--bg);\n  background-image: var(--gradient);\n  border: 1px solid var(--border);\n  border-radius: var(--radius);\n  box-shadow: var(--shadow);\n  outline: var(--outline);\n  cursor: pointer;\n  transition: transform .1s ease, box-shadow .2s ease, filter .2s ease, background-color .2s ease;\n  -webkit-tap-highlight-color: transparent;\n}\n.${id}:hover {\n  background: var(--bg-hover);\n  filter: brightness(1.02);\n}\n.${id} .icon {\n  width: 1.2em;\n  height: 1.2em;\n  display: inline-block;\n}`;
+
+      const snippet = `<!-- HTML -->\n${html}\n\n<!-- CSS -->\n<style>\n${css}\n</style>`;
+
+      el.outHtml.value = html;
+      el.outCss.value = css;
+      el.outSnippet.value = snippet;
+    }
+
+    function copy(elm, label = 'Copied!') {
+      elm.select();
+      document.execCommand('copy');
+      const txt = elm.previousElementSibling;
+      const old = txt.textContent;
+      txt.textContent = `${label}`;
+      setTimeout(() => (txt.textContent = old), 1200);
+    }
+
+    function applyPreviewStyles() {
+      const styleMap = getComputedStyle(document.documentElement);
+      const vars = [
+        'bg','bg-hover','text','border','radius','px','py','gap','font-size','shadow','outline','gradient'
+      ];
+      vars.forEach(v => {
+        const value = styleMap.getPropertyValue('--' + v).trim();
+        el.preview.style.setProperty('--' + v, value);
+      });
+      el.preview.className = 'gen-btn';
+    }
+
+    // Hook up events
+    document.getElementById('controls').addEventListener('input', () => {
+      updateVars();
+      applyPreviewStyles();
+    });
+
+    el.copyHtml.addEventListener('click', () => copy(el.outHtml));
+    el.copyCss.addEventListener('click', () => copy(el.outCss));
+    el.copySnippet.addEventListener('click', () => copy(el.outSnippet, 'Snippet copied!'));
+
+    el.reset.addEventListener('click', (e) => {
+      e.preventDefault();
+      document.getElementById('controls').reset();
+      // restore defaults
+      el.label.value = 'Click me';
+      el.size.value = 'md';
+      el.radius.value = 12; el.gap.value = 8;
+      el.bg.value = '#0ea5e9'; el.bgHover.value = '#0284c7';
+      el.textColor.value = '#ffffff'; el.borderColor.value = '#00000000';
+      el.shadow.value = 'none'; el.outline.value = 'none';
+      el.isGradient.checked = false; el.isOutline.checked = false; el.isUpper.checked = false;
+      el.icon.value = 'none'; el.iconPos.value = 'left';
+      updateVars(); applyPreviewStyles();
+    });
+
+    // Initial render
+    updateVars();
+    applyPreviewStyles();
+  </script>
+</body>
+</html>
